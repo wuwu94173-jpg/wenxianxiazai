@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>纸港 PaperDock</title>
+    <link rel="stylesheet" href="popup.css">
+  </head>
+  <body>
+    <div class="shell">
+      <header class="masthead">
+        <div class="brand-lockup">
+          <div class="brand-mark" aria-hidden="true">
+            <span></span><span></span><span></span>
+          </div>
+          <div>
+            <p class="eyebrow">INSTITUTIONAL PAPER DESK</p>
+            <h1>纸港 <i>PaperDock</i></h1>
+          </div>
+        </div>
+        <div id="network-stamp" class="network-stamp" data-status="unknown" title="状态来自最近一次实际 PDF 请求">
+          <span class="network-dot"></span>
+          <span>
+            <b id="access-title">授权状态待验证</b>
+            <small id="access-detail">使用当前浏览器网络</small>
+          </span>
+        </div>
+      </header>
+
+      <nav class="view-nav" aria-label="PaperDock 页面">
+        <button class="view-tab is-active" type="button" data-view="download" aria-selected="true">
+          <span>下载</span><small>01</small>
+        </button>
+        <button class="view-tab" type="button" data-view="queue" aria-selected="false">
+          <span>任务</span><small id="queue-nav-count">0</small>
+        </button>
+        <button class="view-tab" type="button" data-view="history" aria-selected="false">
+          <span>历史</span><small id="history-nav-count">0</small>
+        </button>
+        <button class="view-tab" type="button" data-view="settings" aria-selected="false">
+          <span>设置</span><small>04</small>
+        </button>
+      </nav>
+
+      <main class="view-stack">
+        <section id="download-view" class="view-panel is-active" data-view-panel="download" aria-labelledby="composer-title">
+          <div class="section-heading">
+            <div>
+              <p class="index">01 / INPUT</p>
+              <h2 id="composer-title">装载论文清单</h2>
+            </div>
+            <span id="item-count" class="counter">0 / 5</span>
+          </div>
+
+          <label class="input-frame" for="paper-input">
+            <span class="gutter" aria-hidden="true">01<br>02<br>03<br>04<br>05</span>
+            <textarea
+              id="paper-input"
+              rows="5"
+              spellcheck="false"
+              placeholder="每行一篇：DOI、论文链接或完整题名&#10;10.1016/j.actamat.2024.119…&#10;https://publisher.com/article/…"
+            ></textarea>
+          </label>
+          <p id="input-help" class="microcopy">
+            优先使用 DOI。题名会通过 Crossref 匹配；重复项目会自动合并。
+          </p>
+
+          <div class="actions">
+            <button id="start-button" class="primary-button" type="button">
+              <span>开始下载</span>
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M5 12h13M14 7l5 5-5 5"></path>
+              </svg>
+            </button>
+            <button id="stop-button" class="secondary-button" type="button" hidden>
+              停止批次
+            </button>
+          </div>
+          <button id="current-page-button" class="current-page-button" type="button">
+            <span class="current-page-icon" aria-hidden="true">⌁</span>
+            <span>
+              <b>下载当前标签页中的论文</b>
+              <small id="current-page-label">正在识别当前页面…</small>
+            </span>
+            <span class="current-page-arrow" aria-hidden="true">→</span>
+          </button>
+          <p class="view-hint">保存位置和文件命名可在“设置”页面调整。</p>
+        </section>
+
+        <section id="queue-view" class="view-panel" data-view-panel="queue" aria-labelledby="queue-title" hidden>
+          <div class="section-heading queue-heading">
+            <div>
+              <p class="index">02 / QUEUE</p>
+              <h2 id="queue-title">处理台</h2>
+            </div>
+            <span id="batch-summary" class="batch-summary">等待新批次</span>
+          </div>
+          <div id="retry-guide" class="retry-guide" hidden>
+            <div class="retry-guide-icon" aria-hidden="true">↻</div>
+            <div>
+              <strong>授权完成后，可直接重试失败项</strong>
+              <p>先打开授权页完成机构登录，再回到这里点击“授权后重试”。</p>
+            </div>
+          </div>
+          <button id="retry-all-button" class="retry-all-button" type="button" hidden>
+            <span>重试全部失败项</span>
+            <small id="retry-all-count">0 篇</small>
+          </button>
+          <div id="batch-stats" class="batch-stats" hidden aria-label="批次统计"></div>
+          <div id="empty-state" class="empty-state">
+            <div class="empty-graphic" aria-hidden="true">
+              <span class="paper paper-back"></span>
+              <span class="paper paper-front"></span>
+              <span class="dock-line"></span>
+            </div>
+            <p>这里会显示当前下载任务。</p>
+            <small>返回“下载”页面添加 DOI、链接或题名。</small>
+          </div>
+          <ol id="queue-list" class="queue-list" aria-live="polite"></ol>
+        </section>
+
+        <section id="history-view" class="view-panel" data-view-panel="history" aria-labelledby="history-title" hidden>
+          <div class="section-heading history-page-heading">
+            <div>
+              <p class="index">03 / ARCHIVE</p>
+              <h2 id="history-title">下载历史</h2>
+            </div>
+            <span id="history-count" class="counter">0</span>
+          </div>
+          <div class="history-toolbar">
+            <p>仅保存文献元数据和浏览器下载编号，不保存账号或 Cookie。</p>
+            <button id="clear-history-button" type="button">清空记录</button>
+          </div>
+          <ol id="history-list" class="history-list"></ol>
+          <p id="history-empty" class="history-empty">尚无下载记录。</p>
+        </section>
+
+        <section id="settings-view" class="view-panel" data-view-panel="settings" aria-labelledby="settings-title" hidden>
+          <div class="section-heading settings-heading">
+            <div>
+              <p class="index">04 / SETTINGS</p>
+              <h2 id="settings-title">保存与命名</h2>
+            </div>
+            <span class="settings-mark">LOCAL</span>
+          </div>
+
+          <div class="preferences settings-preferences">
+            <label id="save-as-row" class="check-row">
+              <input id="save-as" type="checkbox">
+              <span class="check-box" aria-hidden="true"></span>
+              <span>
+                <b>每篇询问保存位置</b>
+                <small>仅在浏览器下载目录模式下生效</small>
+              </span>
+            </label>
+            <label class="check-row">
+              <input id="close-tabs" type="checkbox" checked>
+              <span class="check-box" aria-hidden="true"></span>
+              <span>
+                <b>完成后关闭后台页面</b>
+                <small>保持浏览器工作区整洁</small>
+              </span>
+            </label>
+            <label class="template-row" for="filename-template">
+              <span>
+                <b>PDF 文件命名</b>
+                <small>元数据缺失时自动回退到论文题名</small>
+              </span>
+              <select id="filename-template">
+                <option value="title">论文题名</option>
+                <option value="author_year_title">第一作者_年份_题名</option>
+                <option value="journal_year_title">期刊_年份_题名</option>
+                <option value="doi_title">DOI_题名</option>
+              </select>
+            </label>
+            <div id="storage-row" class="storage-row" data-mode="browser">
+              <div class="storage-heading">
+                <span>
+                  <b>保存位置</b>
+                  <small>下载时自动建立当天日期文件夹</small>
+                </span>
+                <span id="storage-mode-badge" class="storage-mode-badge">浏览器目录</span>
+              </div>
+              <div class="storage-card">
+                <span class="storage-icon" aria-hidden="true"></span>
+                <span class="storage-copy">
+                  <strong id="folder-name">Downloads / PaperDock</strong>
+                  <small id="folder-detail">今日文件夹：PaperDock/YYYY-MM-DD</small>
+                </span>
+                <button id="choose-folder-button" class="choose-folder-button" type="button">选择文件夹</button>
+              </div>
+              <button id="browser-folder-button" class="browser-folder-button" type="button" hidden>
+                恢复使用浏览器下载目录
+              </button>
+            </div>
+          </div>
+          <div class="settings-note">
+            <span aria-hidden="true">i</span>
+            <p>自定义目录只写入你亲自授权的文件夹；所有设置和历史均保存在本机。</p>
+          </div>
+        </section>
+      </main>
+
+      <p id="form-error" class="form-error global-error" role="alert" hidden></p>
+
+      <footer>
+        <span class="rule"></span>
+        <p>仅使用本人已获授权的访问权限，不绕过付费墙、验证码或出版商访问控制。</p>
+      </footer>
+    </div>
+    <script src="lib/core.js"></script>
+    <script src="lib/folder-store.js"></script>
+    <script src="popup.js"></script>
+  </body>
+</html>
